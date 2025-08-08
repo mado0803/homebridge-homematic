@@ -110,8 +110,8 @@ HomeMaticHomeKitThermalControlService.prototype.createDeviceService = function (
           that.getCurrentStateCharacteristic('MODE').setValue(1, null)
         }
 
-        if (value < 10) {
-          value = 10
+        if (value < 4.5) {
+          value = 4.5
         }
         if (callback) callback(null, parseFloat(value))
       })

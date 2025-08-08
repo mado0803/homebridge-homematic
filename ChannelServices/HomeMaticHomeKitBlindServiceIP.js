@@ -15,7 +15,7 @@ HomeMaticHomeKitBlindServiceIP.prototype.createDeviceService = function (Service
   this.delayOnSet = 750
   this.services.push(blind)
   this.minValueForClose = this.getClazzConfigValue('minValueForClose', 0)
-  this.maxValueForOpen = this.getClazzConfigValue('maxValueForOpen', 100)
+  this.maxValueForOpen = this.getClazzConfigValue('maxValueForOpen', 10000)
   if (this.minValueForClose > 0) {
     this.log.debug('there is a custom closed level of %s', this.minValueForClose)
   }

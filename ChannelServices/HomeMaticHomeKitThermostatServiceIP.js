@@ -19,7 +19,7 @@ HomeMaticHomeKitIPThermostatService.prototype.createDeviceService = function (Se
   var mode = thermo.getCharacteristic(Characteristic.CurrentHeatingCoolingState)
     .on('get', function (callback) {
       that.query('SET_POINT_TEMPERATURE', function (value) {
-        if (value < 6.0) {
+        if (value < 4.5) {
           that.getCurrentStateCharacteristic('CONTROL_MODE').setValue(1, null)
           if (callback) callback(null, 0)
         } else {
@@ -35,7 +35,7 @@ HomeMaticHomeKitIPThermostatService.prototype.createDeviceService = function (Se
   var targetMode = thermo.getCharacteristic(Characteristic.TargetHeatingCoolingState)
     .on('get', function (callback) {
       that.query('SET_POINT_TEMPERATURE', function (value) {
-        if (value < 6.0) {
+        if (value < 4.5) {
           if (callback) callback(null, 0)
         } else {
           if (callback) callback(null, 1)
@@ -74,18 +74,20 @@ HomeMaticHomeKitIPThermostatService.prototype.createDeviceService = function (Se
   this.cchum = thermo.getCharacteristic(Characteristic.CurrentRelativeHumidity)
     .on('get', function (callback) {
       this.remoteGetValue('HUMIDITY', function (value) {
-        if (callback) callback(null, value)
+        let newValue = 0
+        if (value !== '' ) newValue = value
+        if (callback) callback(null, newValue)
       })
     }.bind(this))
 
   this.cchum.eventEnabled = true
 
   this.ttemp = thermo.getCharacteristic(Characteristic.TargetTemperature)
-    .setProps({ minValue: 6.0, maxValue: 30.5, minStep: 0.1 })
+    .setProps({ minValue: 4.5, maxValue: 30.5, minStep: 0.1 })
     .on('get', function (callback) {
       this.query('SET_POINT_TEMPERATURE', function (value) {
-        if (value < 6) {
-          value = 6
+        if (value < 4.5) {
+          value = 4.5
         }
         if (value > 30) {
           value = 30.5
@@ -113,8 +115,10 @@ HomeMaticHomeKitIPThermostatService.prototype.createDeviceService = function (Se
 HomeMaticHomeKitIPThermostatService.prototype.queryData = function () {
   var that = this
   this.query('HUMIDITY', function (value) {
-    that.cchum.updateValue(parseFloat(value), null)
-    that.addLogEntry({ humidity: parseFloat(value) })
+    let newHumidity = 0
+    if (value !== '') newHumidity = parseFloat(value)
+    that.cchum.updateValue(newHumidity, null)
+    that.addLogEntry({ humidity: newHumidity })
   })
 
   this.query('ACTUAL_TEMPERATURE', function (value) {
@@ -137,8 +141,10 @@ HomeMaticHomeKitIPThermostatService.prototype.datapointEvent = function (dp, new
   }
 
   if (this.isDataPointEvent(dp, 'HUMIDITY')) {
-    this.cchum.updateValue(parseFloat(newValue), null)
-    this.addLogEntry({ humidity: parseFloat(newValue) })
+    let newHumidity = 0
+    if (newValue !== '') newHumidity = parseFloat(newValue)
+    this.cchum.updateValue(newHumidity, null)
+    this.addLogEntry({ humidity: newHumidity })
   }
 
   if (this.isDataPointEvent(dp, 'SET_POINT_TEMPERATURE')) {
